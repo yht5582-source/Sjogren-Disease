@@ -74,7 +74,87 @@ details.flowOptional summary{cursor:pointer;font-weight:700}
 @media(max-width:650px){.learnGrid{grid-template-columns:1fr}#learnControls{display:grid;grid-template-columns:repeat(2,1fr)}}
 /* Print: clinical mode prints the clinical flow; learning mode prints only the one-page summary. (Previously the learning rules applied in both modes and blanked every printout.) */
 @media print{#modeSwitch,#learnControls,#learnQuizControls,#flashControls,#careFlow #flowCasesHeading,#careFlow #cases,.btn,#toast{display:none!important}.flowHead{background:none!important;color:#11243e!important;border:1px solid #9fb6c8;padding:10px 14px}.flowHead h2{color:#11243e!important}body:not(.learning-mode) #learningHub{display:none!important}body.learning-mode #learningHub{font-size:12px;line-height:1.45}body.learning-mode #learnSummary .card{padding:10px 12px;margin-bottom:8px}body.learning-mode #learnSummary .card h2,body.learning-mode #learnSummary .card h3{font-size:14px;margin:0 0 5px}body.learning-mode #learnSummary p{margin:4px 0}body.learning-mode .learnGrid{gap:8px}body.learning-mode #learningHub .hint{font-size:11px}body.learning-mode #careFlow,body.learning-mode #evidenceBox{display:none!important}body.learning-mode .learnPane{display:none!important}body.learning-mode #learnPaneSummary{display:block!important}}
-</style></head><body><header><h1>Sjögren Clinical Navigator <span style="display:inline-block;font-size:16px;padding:3px 10px;border-radius:20px;background:#e2f7ed;color:#075b48;vertical-align:middle">v5.3 學習整合版</span></h1><p>修格蘭氏病｜診斷分類 · 腎臟表型 · 個別化治療 · 追蹤評估</p><p style="font-size:12px">臨床決策支援原型 v5.3 · Build 2026-11-21F · 2026-11 · 繁體中文 · 單機運算，不上傳患者資料</p></header><main class="wrap"><div class="notice"><b>醫療安全聲明：</b>此工具供醫療專業人員作臨床教學與決策輔助，非自動診斷或處方系統。對緊急低血鉀、AKI、快速進展 GN 等狀態，應優先依院內急救流程處置。計算結果須核對原始檢驗、病史及專科判斷。建議不等於台灣健保給付或 TFDA 核准。</div><div class="card" hidden style="margin:0 0 10px;background:#ecf7f6;border-color:#a8d3cf"><b>進階臨床決策 v2.0 已上線：</b> <a href="advanced.html" style="font-weight:700">開啟 ESSDAI 領域盤點、腎切片決策、治療安全檢核、複雜病例與 20 題測驗 →</a></div><div id="modeSwitch" role="group" aria-label="使用模式"><button type="button" id="modeClinical" class="chosen" aria-pressed="true">臨床診療流程</button><button type="button" id="modeLearning" aria-pressed="false">學習／複習中心 v5.3</button></div>
+</style><style>
+/* print-hierarchy:start */
+@media print {
+  :root {
+    --paper-ink: #17232e;
+    --paper-muted: #3a4755;
+    --paper-rule: #718190;
+    --paper-accent: #1c4861;
+    --paper-warning: #742c24;
+    --paper-fill: #eff4f7;
+  }
+  :where(main, article, section, .card, .panel, .printreport) :is(h2, h3):not(:where(.mm *, .mind *, .mindmap *, .map-node *, .quiz-card *, .q-card *)),
+  :is(.section-title, .sectiontitle, .report-section-title, .paper-section-title) {
+    color: var(--paper-ink);
+    line-height: 1.3;
+    break-after: avoid;
+    page-break-after: avoid;
+    border-bottom: 1pt solid var(--paper-rule);
+    padding-block-end: 0.24em;
+  }
+  :is(h1, h4, summary, caption) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  :is(.print-header, .print-head, .print-heading, .paper-title) {
+    color: var(--paper-ink);
+    border-top: 3pt solid var(--paper-accent);
+    border-bottom: 0.75pt solid var(--paper-rule);
+    padding-block: 0.45em;
+    margin-block-end: 0.65em;
+    break-inside: avoid;
+  }
+  :is(.print-header, .print-head, .print-heading) h1 {
+    color: var(--paper-ink);
+    line-height: 1.21;
+    margin: 0 0 0.28em;
+  }
+  :is(.print-header, .print-head, .print-heading) p { margin: 0; color: var(--paper-muted); }
+  :is(.metric, .metric-box, .kpi-card, .summary-item, .score-card, .print-box, .risk-card, .paper-key) {
+    border: 0.75pt solid var(--paper-rule);
+    border-block-start: 2pt solid var(--paper-accent);
+    background: var(--paper-fill);
+    color: var(--paper-ink);
+  }
+  :is(.metric, .metric-box, .kpi-card, .summary-item, .score-card, .print-box, .risk-card, .paper-key) :is(b, strong, .value, .score-num, .kpi-value) {
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  :is(.verdict, .result-head, .result-header, .result-top, .mi-verdict, .paper-decision) {
+    color: var(--paper-ink);
+    border-inline-start: 3pt solid var(--paper-accent);
+    padding-inline-start: 0.65em;
+    break-after: avoid;
+  }
+  :is(.warn, .warning, .warnings, .danger, .urgent, .alarm, .alert, .alert-box, .alert-danger, .alert-warning, .paper-warning) {
+    border-inline-start: 3pt solid var(--paper-warning);
+    padding-inline-start: 0.65em;
+  }
+  :is(.warn, .warning, .warnings, .danger, .urgent, .alarm, .alert-danger, .paper-warning) :is(h2,h3,h4,strong,b) {
+    color: var(--paper-warning);
+  }
+  :is(.paper-title,.paper-section-title,.paper-decision,.paper-key,.paper-warning,.paper-meta,.paper-line) { display: block; }
+  .paper-title { font-size: 17pt; font-weight: 750; }
+  .paper-section-title { font-weight: 750; margin-block: 0.38em 0.12em; }
+  :is(.paper-key,.paper-warning,.paper-decision) { padding-block: 0.18em; margin-block: 0.2em; }
+  .paper-decision { font-weight: 750; }
+  .paper-meta { color: var(--paper-muted); }
+  :is(main, article, section, .printreport, #printArea, #printReport) :is(thead, tfoot) { break-inside: avoid; }
+  :is(main, article, section, .printreport, #printArea, #printReport) thead { display: table-header-group; }
+  :is(main, article, section, .printreport, #printArea, #printReport) :is(th,td) { vertical-align: top; }
+  :is(main, article, section, .printreport, #printArea, #printReport) thead th {
+    color: var(--paper-ink);
+    border-block-end: 1pt solid var(--paper-rule);
+    font-weight: 750;
+  }
+  :is(main, article, section, .printreport) :is(p,li,pre) { orphans: 2; widows: 2; }
+
+}
+/* print-hierarchy:end */
+</style>
+</head><body><header><h1>Sjögren Clinical Navigator <span style="display:inline-block;font-size:16px;padding:3px 10px;border-radius:20px;background:#e2f7ed;color:#075b48;vertical-align:middle">v5.3 學習整合版</span></h1><p>修格蘭氏病｜診斷分類 · 腎臟表型 · 個別化治療 · 追蹤評估</p><p style="font-size:12px">臨床決策支援原型 v5.3 · Build 2026-11-21F · 2026-11 · 繁體中文 · 單機運算，不上傳患者資料</p></header><main class="wrap"><div class="notice"><b>醫療安全聲明：</b>此工具供醫療專業人員作臨床教學與決策輔助，非自動診斷或處方系統。對緊急低血鉀、AKI、快速進展 GN 等狀態，應優先依院內急救流程處置。計算結果須核對原始檢驗、病史及專科判斷。建議不等於台灣健保給付或 TFDA 核准。</div><div class="card" hidden style="margin:0 0 10px;background:#ecf7f6;border-color:#a8d3cf"><b>進階臨床決策 v2.0 已上線：</b> <a href="advanced.html" style="font-weight:700">開啟 ESSDAI 領域盤點、腎切片決策、治療安全檢核、複雜病例與 20 題測驗 →</a></div><div id="modeSwitch" role="group" aria-label="使用模式"><button type="button" id="modeClinical" class="chosen" aria-pressed="true">臨床診療流程</button><button type="button" id="modeLearning" aria-pressed="false">學習／複習中心 v5.3</button></div>
 <section id="learningHub" aria-label="Sjögren 學習複習中心"><div class="flowHead"><h2 style="color:white;margin:0">Sjögren 學習與複習中心</h2><p style="margin:7px 0">學習重點、易錯陷阱、遮答案自測、分支測驗、翻轉記憶卡與一頁式速讀整理。</p><span class="learnTag" style="background:#dcefeb;color:#18554b">教學資料 · 不儲存學習紀錄</span></div>
 <div id="learnControls" role="group" aria-label="學習方式"><button class="active" type="button" data-learn="map" aria-pressed="true">① 學習心智圖</button><button type="button" data-learn="recall">② 遮答案複習</button><button type="button" data-learn="cards">③ 記憶卡</button><button type="button" data-learn="quiz">④ 分支測驗</button><button type="button" data-learn="summary">⑤ 一頁總整理</button></div>
 <div id="learnPaneMap" class="learnPane active"><div class="card"><h2>學習型心智圖</h2><p class="hint">選擇章節後展開，包含核心概念、臨床意義、易錯陷阱與記憶提示。每章可直接進入複習與測驗。</p><div id="studyTree"></div></div></div>
