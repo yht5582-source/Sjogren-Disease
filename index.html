@@ -154,6 +154,22 @@ details.flowOptional summary{cursor:pointer;font-weight:700}
 }
 /* print-hierarchy:end */
 </style>
+<style data-paper-lead-style>
+ .paper-spotlight{display:none}
+ @media print {
+  .paper-spotlight{
+   display:block!important;box-sizing:border-box;color:#17232e;
+   background:#edf4f6;border:1pt solid #708591;border-inline-start:3pt solid #1c4861;
+   padding:6pt 9pt;margin:0 0 8pt;break-inside:avoid;font:10.5pt/1.4 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;
+   print-color-adjust:exact;-webkit-print-color-adjust:exact;overflow-wrap:anywhere;
+  }
+  body>.paper-spotlight{max-width:100%;margin-inline:0}
+  .paper-spotlight h2{font-size:13pt;color:#1c4861;margin:0 0 3pt;break-after:avoid}
+  .paper-spotlight p{margin:2pt 0;color:#17232e}
+  .paper-spotlight small{display:block;color:#3a4755;margin-top:3pt;font-size:8.5pt}
+  .paper-spotlight b{font-weight:750}
+ }
+ </style>
 </head><body><header><h1>Sjögren Clinical Navigator <span style="display:inline-block;font-size:16px;padding:3px 10px;border-radius:20px;background:#e2f7ed;color:#075b48;vertical-align:middle">v5.3 學習整合版</span></h1><p>修格蘭氏病｜診斷分類 · 腎臟表型 · 個別化治療 · 追蹤評估</p><p style="font-size:12px">臨床決策支援原型 v5.3 · Build 2026-11-21F · 2026-11 · 繁體中文 · 單機運算，不上傳患者資料</p></header><main class="wrap"><div class="notice"><b>醫療安全聲明：</b>此工具供醫療專業人員作臨床教學與決策輔助，非自動診斷或處方系統。對緊急低血鉀、AKI、快速進展 GN 等狀態，應優先依院內急救流程處置。計算結果須核對原始檢驗、病史及專科判斷。建議不等於台灣健保給付或 TFDA 核准。</div><div class="card" hidden style="margin:0 0 10px;background:#ecf7f6;border-color:#a8d3cf"><b>進階臨床決策 v2.0 已上線：</b> <a href="advanced.html" style="font-weight:700">開啟 ESSDAI 領域盤點、腎切片決策、治療安全檢核、複雜病例與 20 題測驗 →</a></div><div id="modeSwitch" role="group" aria-label="使用模式"><button type="button" id="modeClinical" class="chosen" aria-pressed="true">臨床診療流程</button><button type="button" id="modeLearning" aria-pressed="false">學習／複習中心 v5.3</button></div>
 <section id="learningHub" aria-label="Sjögren 學習複習中心"><div class="flowHead"><h2 style="color:white;margin:0">Sjögren 學習與複習中心</h2><p style="margin:7px 0">學習重點、易錯陷阱、遮答案自測、分支測驗、翻轉記憶卡與一頁式速讀整理。</p><span class="learnTag" style="background:#dcefeb;color:#18554b">教學資料 · 不儲存學習紀錄</span></div>
 <div id="learnControls" role="group" aria-label="學習方式"><button class="active" type="button" data-learn="map" aria-pressed="true">① 學習心智圖</button><button type="button" data-learn="recall">② 遮答案複習</button><button type="button" data-learn="cards">③ 記憶卡</button><button type="button" data-learn="quiz">④ 分支測驗</button><button type="button" data-learn="summary">⑤ 一頁總整理</button></div>
@@ -1002,4 +1018,48 @@ registryRender();
  const jump=document.createElement('button');jump.type='button';jump.className='btn secondary';jump.textContent='切換至學習／複習中心';jump.addEventListener('click',()=>window.openStudyCenter('map'));
  document.getElementById('clinicalMindMap')?.appendChild(jump);
 })();
-</script></body></html>
+</script><script data-paper-lead-rules>
+ (() => {
+  const config={"file":"index.html","rows":[["決策摘要","#decisionOutput h2, #decisionOutput h3"],["安全提醒","#safetyResult .alert"]]};
+  const wraps = '#paper-spotlight';
+  const clear=()=>document.querySelector(wraps)?.remove();
+  const normalize=s=>String(s).replace(/\s+/g,' ').trim();
+  function shown(node,root,locked){
+   for(let cur=node;cur&&cur!==root;cur=cur.parentElement){
+    if(cur.hidden||cur.getAttribute('aria-hidden')==='true'||cur.style.display==='none'||cur.classList.contains('empty')||cur.classList.contains('d-none'))return false;
+    if(!locked){const st=getComputedStyle(cur);if(st.display==='none'||st.visibility==='hidden')return false;}
+   }
+   return !!node?.isConnected;
+  }
+  function prepare(){
+   clear();
+   const root=config.scope?document.querySelector(config.scope):document.body;
+   if(!root||(!config.locked&&!shown(root,document.documentElement,false)))return;
+   if(config.guard&&!config.guard.some(sel=>[...root.querySelectorAll(sel)].some(n=>shown(n,root,config.locked))))return;
+   const rows=[];let size=0;
+   for(const [label,selector] of config.rows){
+    const values=[...new Set([...root.querySelectorAll(selector)]
+      .filter(n=>shown(n,root,config.locked))
+      .map(n=>normalize(n.innerText||n.textContent))
+      .filter(t=>t&&t.length<=220&&!/^(?:[-—–.]+|待輸入|待填寫|未填|未評估|尚未產生報告。?)$/.test(t)&&!/^(?:請(?:先)?輸入|尚未填寫|尚未評估)/.test(t)))];
+    const joined=values.join('；');
+    if(joined&&joined.length<=250&&size+joined.length<=550){ rows.push([label,joined]);size+=joined.length; }
+   }
+   if(!rows.length)return;
+   const panel=document.createElement('aside');panel.className='paper-spotlight';panel.id='paper-spotlight';
+   const head=document.createElement('h2');head.textContent='列印重點';panel.append(head);
+   for(const [label,value] of rows){
+    const p=document.createElement('p'),b=document.createElement('b');
+    b.textContent=label+'：';p.append(b,document.createTextNode(value));panel.append(p);
+   }
+   const note=document.createElement('small');note.textContent='摘自本頁既有結果；完整判讀與限制見下方。';panel.append(note);
+   const title=[...root.querySelectorAll(config.title||':scope > h1,:scope > .print-header,:scope > .print-head,:scope > header')].find(n=>n.parentElement===root&&shown(n,root,config.locked));
+   if(title)title.after(panel);else root.prepend(panel);
+  }
+  const wire=()=>window.addEventListener('beforeprint',prepare);
+  if(document.readyState==='complete')wire();else window.addEventListener('load',wire,{once:true});
+  window.addEventListener('afterprint',clear);
+  window.addEventListener('pagehide',clear);
+ })();
+ </script>
+</body></html>
